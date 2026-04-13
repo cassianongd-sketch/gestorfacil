@@ -1,0 +1,112 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Fields: uid, email, displayName, storeName, alertsEnabled, meta, faturado
+    //
+    // Collection: produtos
+    // Fields: id, nome, precoCusto, precoVenda, estoque, userId
+    //
+    // Collection: vendas
+    // Fields: id, data, produto, qtd, unitario, total, pagamento, userId
+    //
+    // Collection: despesas
+    // Fields: id, data, tipo, observacao, valor, userId
+    //
+    // Collection: fiados
+    // Fields: id, cliente, produto, valor, data, pago, userId
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.userId;
+    }
+
+    function isNewDocOwner() {
+      return isAuthenticated() && request.auth.uid == request.resource.data.userId;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email']) &&
+             data.uid == request.auth.uid &&
+             data.email is string;
+    }
+
+    function isValidProduto(data) {
+      return data.keys().hasAll(['nome', 'precoCusto', 'precoVenda', 'estoque', 'userId']) &&
+             data.nome is string && data.nome.size() > 0 && data.nome.size() < 100 &&
+             data.precoCusto is number && data.precoVenda is number &&
+             data.estoque is number && data.userId == request.auth.uid;
+    }
+
+    function isValidVenda(data) {
+      return data.keys().hasAll(['data', 'produto', 'qtd', 'unitario', 'total', 'pagamento', 'userId']) &&
+             data.produto is string && data.total is number &&
+             data.userId == request.auth.uid;
+    }
+
+    function isValidDespesa(data) {
+      return data.keys().hasAll(['data', 'tipo', 'valor', 'userId']) &&
+             data.valor is number && data.userId == request.auth.uid;
+    }
+
+    function isValidFiado(data) {
+      return data.keys().hasAll(['cliente', 'produto', 'valor', 'data', 'pago', 'userId']) &&
+             data.cliente is string && data.valor is number &&
+             data.pago is bool && data.userId == request.auth.uid;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if isOwner(userId) && isValidUser(request.resource.data);
+    }
+
+    match /produtos/{produtoId} {
+      allow read: if isDocOwner();
+      allow create: if isNewDocOwner() && isValidProduto(request.resource.data);
+      allow update: if isDocOwner() && isNewDocOwner() && isValidProduto(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+
+    match /vendas/{vendaId} {
+      allow read: if isDocOwner();
+      allow create: if isNewDocOwner() && isValidVenda(request.resource.data);
+      allow update: if isDocOwner() && isNewDocOwner() && isValidVenda(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+
+    match /despesas/{despesaId} {
+      allow read: if isDocOwner();
+      allow create: if isNewDocOwner() && isValidDespesa(request.resource.data);
+      allow update: if isDocOwner() && isNewDocOwner() && isValidDespesa(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+
+    match /fiados/{fiadoId} {
+      allow read: if isDocOwner();
+      allow create: if isNewDocOwner() && isValidFiado(request.resource.data);
+      allow update: if isDocOwner() && isNewDocOwner() && isValidFiado(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+  }
+}

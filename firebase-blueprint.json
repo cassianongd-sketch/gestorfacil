@@ -1,0 +1,100 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "storeName": { "type": "string" },
+        "alertsEnabled": { "type": "boolean" },
+        "meta": { "type": "number" },
+        "faturado": { "type": "number" }
+      },
+      "required": ["uid", "email"]
+    },
+    "Produto": {
+      "title": "Produto",
+      "description": "Product details",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "nome": { "type": "string" },
+        "precoCusto": { "type": "number" },
+        "precoVenda": { "type": "number" },
+        "estoque": { "type": "number" },
+        "userId": { "type": "string" }
+      },
+      "required": ["nome", "precoCusto", "precoVenda", "estoque", "userId"]
+    },
+    "Venda": {
+      "title": "Venda",
+      "description": "Sales record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "data": { "type": "string" },
+        "produto": { "type": "string" },
+        "qtd": { "type": "number" },
+        "unitario": { "type": "number" },
+        "total": { "type": "number" },
+        "pagamento": { "type": "string" },
+        "userId": { "type": "string" }
+      },
+      "required": ["data", "produto", "qtd", "unitario", "total", "pagamento", "userId"]
+    },
+    "Despesa": {
+      "title": "Despesa",
+      "description": "Expense record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "data": { "type": "string" },
+        "tipo": { "type": "string" },
+        "observacao": { "type": "string" },
+        "valor": { "type": "number" },
+        "userId": { "type": "string" }
+      },
+      "required": ["data", "tipo", "valor", "userId"]
+    },
+    "Fiado": {
+      "title": "Fiado",
+      "description": "Credit sale record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "cliente": { "type": "string" },
+        "produto": { "type": "string" },
+        "valor": { "type": "number" },
+        "data": { "type": "string" },
+        "pago": { "type": "boolean" },
+        "userId": { "type": "string" }
+      },
+      "required": ["cliente", "produto", "valor", "data", "pago", "userId"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile data"
+    },
+    "/produtos/{produtoId}": {
+      "schema": "Produto",
+      "description": "Products collection"
+    },
+    "/vendas/{vendaId}": {
+      "schema": "Venda",
+      "description": "Sales collection"
+    },
+    "/despesas/{despesaId}": {
+      "schema": "Despesa",
+      "description": "Expenses collection"
+    },
+    "/fiados/{fiadoId}": {
+      "schema": "Fiado",
+      "description": "Credit sales collection"
+    }
+  }
+}

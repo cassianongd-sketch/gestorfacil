@@ -1,0 +1,58 @@
+import React, { useEffect, useState } from "react";
+import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
+import Layout from "./components/Layout";
+import Dashboard from "./pages/Dashboard";
+import Vendas from "./pages/Vendas";
+import Produtos from "./pages/Produtos";
+import Despesas from "./pages/Despesas";
+import Relatorios from "./pages/Relatorios";
+import RelatoriosMensais from "./pages/RelatoriosMensais";
+import Fiados from "./pages/Fiados";
+import Planos from "./pages/Planos";
+import Configuracoes from "./pages/Configuracoes";
+import Login from "./pages/Login";
+import { auth } from "./firebase";
+import { onAuthStateChanged, User } from "firebase/auth";
+
+export default function App() {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setLoading(false);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-brand-dark flex items-center justify-center">
+        <div className="w-12 h-12 border-4 border-brand-green border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  return (
+    <HashRouter>
+      <Routes>
+        <Route path="/login" element={user ? <Navigate to="/" /> : <Login />} />
+        
+        <Route element={user ? <Layout /> : <Navigate to="/login" />}>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/vendas" element={<Vendas />} />
+          <Route path="/produtos" element={<Produtos />} />
+          <Route path="/despesas" element={<Despesas />} />
+          <Route path="/relatorios" element={<Relatorios />} />
+          <Route path="/relatorios-mensais" element={<RelatoriosMensais />} />
+          <Route path="/fiados" element={<Fiados />} />
+          <Route path="/planos" element={<Planos />} />
+          <Route path="/configuracoes" element={<Configuracoes />} />
+        </Route>
+
+        <Route path="*" element={<Navigate to="/" />} />
+      </Routes>
+    </HashRouter>
+  );
+}
